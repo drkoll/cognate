@@ -8,6 +8,9 @@ Pure Python standard library. No dependencies.
 ```bash
 python3 -m cognate.correspond          # the witness, including the gold standard
 python3 -m cognate.correspond pisk fiʃ
+python3 -m cognate.descent             # descent against contact
+python3 -m cognate.cipher              # substitution systems and the collision floor
+python3 -m cognate.lenses              # how many methods to run at once
 ```
 
 ## The numbers that justify the whole design
@@ -113,6 +116,99 @@ CONTACT   Hebrew ʿērābôn 'pledge, surety' -> Greek arrabōn 'earnest'
           theological weight it never carried in a ledger
 ```
 
+## Ciphers: a bijection may argue, a sum may not
+
+Both are historically real. Only one is evidence, and the difference is
+arithmetic rather than taste.
+
+**Atbash is a bijection** — first letter for last, ב for ש. One input, one
+output, no collisions:
+
+```
+atbash(ששך) = בבל        Sheshach = Babel
+```
+
+Jeremiah writes both the cipher and the plain word in the same book (25:26 and
+51:41), so the key is attested rather than assumed. A bijective map that lands
+on an attested word is a real constraint.
+
+**Gematria is a sum**, and sums are many-to-one. Measured, not asserted — 18,222
+Hebrew forms:
+
+| | |
+|---|---|
+| distinct values produced | 988 |
+| words per value | **18.4** |
+| values with at least one collision | **86.4%** |
+| most crowded value (160) | **86 different words** |
+
+A gematria "match" is the *default outcome*, not a finding. `crowding()` returns
+these numbers for any alphabet so the floor is visible before anyone builds on
+it. The system is real; its evidential weight is near zero, and the package says
+so in the same breath it implements it.
+
+## How many lenses? The number is computed, not chosen
+
+Every method you add is another chance to find a pattern that is not there. One
+test at the usual 5% threshold risks 5%. Twenty independent tests risk
+
+```
+1 - (0.95)^20  =  64%
+```
+
+More likely than not to produce something spurious. This is the look-elsewhere
+effect, and it is how a wide-ranging comparative project drifts into numerology
+without anyone being dishonest.
+
+The Šidák correction says what each lens must clear to hold the family-wise
+error at 5%:
+
+| lenses | uncorrected error | required per-lens α |
+|---|---|---|
+| 1 | 5.0% | 0.0500 |
+| 5 | 22.6% | 0.0102 |
+| 12 | **46.0%** | 0.0043 |
+| 20 | **64.2%** | 0.0026 |
+
+**Adding a lens raises the standard for every finding you already had.** That is
+the honest sense in which there is an ideal number.
+
+The twelve lenses declared here are not twelve *witnesses*. Correlated ones
+collapse into families, and only some may carry a claim at all, which leaves
+**5 independent strong lenses** — so the operative threshold is α = 0.0102, the
+N=5 row, not the N=12 row. Single digits, not dozens.
+
+Correlated lenses are worse than useless: two methods measuring the same signal
+feel like corroboration and are not, so each lens declares what it correlates
+with and the count discounts the family. Three lenses are classed as carrying
+**no evidential weight at all** — phonetic similarity, numeric value, reversal —
+and are kept because they are useful *inputs*, never arguments.
+
+## The skosh case — what similarity would have missed
+
+Japanese *sukoshi* 'a little' and American GI slang *skosh* are the same word.
+Phonetic similarity is not what shows it. **Phonotactics** is:
+
+```
+sukoshi ~ skosh:  JP -> other
+  'skoʃ' is illegal in Japanese (cluster or non-nasal coda) so it cannot be
+  the source; 'sukoshi' is legal in both
+```
+
+Japanese syllables are (C)V and only /n/ may close one. `skoʃ` violates both
+rules, so it cannot have started there — the direction falls out of the grammar
+rather than a judgement call. Run the other way, German *Arbeit* → Japanese
+*arubaito* gains exactly the vowels Japanese requires.
+
+The lens returns `undetermined` when both forms are legal, rather than guessing.
+
+> This lens was also where the package caught itself. The first version read
+> `sukoshi` as containing an s+h *cluster* and declared it illegal in Japanese —
+> but "sh" is one phoneme, /ɕ/, spelled with two letters. The module whose entire
+> thesis is that characters are not sounds had made exactly that mistake, and its
+> own witness failed on it. Digraphs are now tokenized before anything counts
+> them.
+
 ## Honest scope — some limits are permanent
 
 - **The method cannot distinguish inheritance from early borrowing.** A word
@@ -134,3 +230,12 @@ CONTACT   Hebrew ʿērābôn 'pledge, surety' -> Greek arrabōn 'earnest'
   question is closed forever.
 - **Vowels are excluded from correspondence counts.** Vowel correspondences are
   markedly less regular, which is why the comparative method leans on consonants.
+- **Šidák assumes the lenses are independent.** They are not entirely, which is
+  why each one declares its correlations rather than having the assumption waved
+  away. The true correction sits between Šidák and Bonferroni; both approximate,
+  both far better than the usual practice of no correction at all.
+- **Four of the twelve lenses are declared but not built** — semantic field,
+  first attestation, Semitic triliteral root, reversal. They are named so the set
+  is honest about its own coverage; the strongest of them is the root extractor,
+  since comparing Semitic surface forms without extracting k-t-b compares the
+  wrong objects.
